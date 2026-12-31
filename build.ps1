@@ -6,8 +6,8 @@
 param(
     [string]$Sdk = '',
     [string]$Jdk = '',
-    [string]$VersionCode = '3',
-    [string]$VersionName = '2.1-tv',
+    [string]$VersionCode = '4',
+    [string]$VersionName = '2.2-tv',
     [string]$Keystore = '',
     [string]$KsAlias = '',
     [string]$KsPass = '',
