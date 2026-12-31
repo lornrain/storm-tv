@@ -1,0 +1,20 @@
+# 构建产物
+build/
+bin/
+obj/
+
+# 本地配置与签名文件
+local.properties
+*.jks
+*.keystore
+*.apk
+
+# IDE
+.idea/
+*.iml
+.gradle/
+.vscode/
+
+# 系统
+Thumbs.db
+.DS_Store

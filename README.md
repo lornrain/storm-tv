@@ -1,0 +1,112 @@
+# StormPlane TV — 沙漠风暴（电视遥控器版）
+
+把 [HurTeng/StormPlane](https://github.com/HurTeng/StormPlane) 这款 Android 手机竖屏飞机大战，
+改造为 **75 寸安卓智能电视可玩、纯遥控器操作** 的版本。
+
+- 运行环境：Android TV / 智能电视（Android 6.0+），横屏 16:9
+- 玩法：方向键移动战机，OK 发射导弹，返回键暂停
+- 画质/手感：60fps 平滑移动，世界坐标 1280×720 等比铺满大屏
+
+> 本项目是基于上游 Apache-2.0 代码的衍生版本，原始美术与代码版权归 HurTeng 所有，见 [LICENSE](LICENSE)。
+
+---
+
+## 上游原版的问题
+
+原版是给手机做的，直接搬到电视上会踩这些坑：
+
+| 问题 | 原版实情 |
+| --- | --- |
+| 输入 | 只有 `onTouchEvent` 拖动战机 + 点击按钮，**没有任何按键通路**，遥控器完全不能用 |
+| 画面 | 世界按 320×480 竖屏设计，电视上光标被拉伸/黑边 |
+| 帧率 | 主循环写死 `Thread.sleep(100)`，即 **10fps**，大屏上肉眼"一格一格"跳 |
+| 绘制 | `sfh.lockCanvas()` 软件画布，CPU 每帧全屏重绘 |
+| 启动器 | 只有 `LAUNCHER` 入口，电视桌面（Leanback）不显示 |
+
+## 本版改造内容
+
+1. **世界坐标重算**：以 `DESIGN_HEIGHT = 720` 为基准，`designScale = 屏高 / 720`，
+   16:9 电视上世界尺寸恒为 ≈1280×720，所有精灵按屏幕高度等比放大，不拉伸不变形。
+2. **横屏铺满**：背景按屏幕高度等比缩放后横向平铺，`clipRect` 分区，避免两张背景互相覆盖。
+3. **60fps + 时间缩放**：主循环提升到约 60fps，新增 `timeScale`（本帧耗时 / 原 100ms），
+   所有"每帧位移"改为按时间比例推进 —— **帧率提升但游戏速度、射速、难度与原版完全一致**。
+   敌机/子弹/道具的生成节奏仍按原 10 次/秒节拍（`animStep()`），精灵动画同理。
+4. **GPU 绘制**：`SurfaceHolder.lockHardwareCanvas()`（Android 6+，失败自动回退软件画布），
+   全屏贴图交给硬件合成；开启双线性过滤，放大后的精灵不再马赛克。
+5. **遥控器适配**（核心）：
+   - `pressedKeys` 按键状态表 + `handleKeyDown/handleKeyUp` 钩子，由 `MainActivity` 转发给当前界面
+   - 方向键按住连续移动，支持斜向，整机不越界（`clampPlane`）
+   - OK / Enter / 数字键盘回车 → 发射导弹（等价手机点击导弹按钮）
+   - 返回 / 菜单 / 播放暂停 → 暂停与继续
+   - 开始界面、结束界面新增焦点模型：↑↓←→ 切换按钮、选中项换高亮图、OK 确认、切换有音效
+6. **规避多线程同时绘屏**：按键回调里不再直接 `drawSelf()`，统一由游戏线程绘制，
+   避免两个线程同时锁画布导致的偶发卡死。
+7. **电视入口**：`AndroidManifest` 加 `LEANBACK_LAUNCHER`、`screenOrientation="landscape"`、
+   `uses-feature touchscreen required=false`；标题改为「沙漠风暴 TV」。
+
+## 遥控器键位
+
+| 界面 | 按键 | 功能 |
+| --- | --- | --- |
+| 开始/结束界面 | ↑ ↓ ← → | 切换「开始游戏 / 退出游戏」焦点 |
+| 开始/结束界面 | OK / Enter | 确认 |
+| 游戏中 | ↑ ↓ ← → | 移动战机（支持斜向，按住连续移动） |
+| 游戏中 | OK / Enter | 发射导弹 |
+| 游戏中 | 返回 / 菜单 / 播放暂停 | 暂停 / 继续 |
+| 游戏中 | 双击返回（2 秒内） | 退出游戏 |
+
+触屏操作仍然保留，手机/平板也能装。
+
+## 构建
+
+本仓库**不依赖 Gradle**（上游用的是 AGP 3.0.0 + support-v4，现代 Gradle 已跑不动），
+用 `aapt2 → javac → d8 → zipalign → apksigner` 手工链路构建，脚本已附：
+
+```powershell
+# Windows PowerShell 7
+pwsh -File .\build.ps1
+```
+
+脚本会依次探测 `ANDROID_SDK_ROOT` / `ANDROID_HOME` / `D:\Android\Sdk` / `%LOCALAPPDATA%\Android\Sdk`
+与 `JAVA_HOME` / `D:\jdk17`，也可显式指定：
+
+```powershell
+pwsh -File .\build.ps1 -Sdk "D:\Android\Sdk" -Jdk "D:\jdk17"
+```
+
+产物：`build\stormplane-tv.apk`（若 `-Keystore` 指定了自有证书库，会额外产出 `build\stormplane-tv-release.apk`）。
+
+首次构建需要：JDK 17、Android SDK（build-tools 36+、platforms android-34）。
+
+## 安装到电视
+
+1. 电视开启「开发者选项 → USB 调试 / 网络调试」，`adb connect <电视IP>:5555`；
+   或者直接把 APK 拷到 U 盘插入电视，用电视自带「文件管理」安装。
+2. 部分品牌电视（如 TCL 部分固件）对 adb 侧载有系统级校验（`OverseasAppConfig`，
+   报 `INSTALL_FAILED_VERIFICATION_FAILURE`），此时 **adb 装不上，但电视上手动点安装可以**：
+   把 APK 放到电视 `内部存储/Download/` 下，用电视文件管理器点开安装即可。
+
+## 目录结构
+
+```
+build.ps1                         一键构建脚本（手动 aapt2 链路）
+src/main/AndroidManifest.xml      清单（横屏 + Leanback 入口）
+src/main/java/com/hurteng/...     源码
+  view/BaseView.java              世界坐标、时间缩放、按键状态、GPU 画布
+  view/MainView.java              游戏主循环（60fps）、遥控器移动/发射/暂停
+  view/ReadyView.java             开始界面（焦点模型）
+  view/EndView.java               结束界面
+src/main/res/                     图片、布局、字符串
+```
+
+## 已知限制
+
+- 美术素材仍是上游的 mdpi 一套，大屏上是放大显示（已开双线性过滤，但分辨率上限在那）。
+- Boss 的某些弹道沿用上游 `Math.tan(System.currentTimeMillis())` 之类写法，轨迹较随意，未重做设计。
+- 只验证了 Android 11 的 TCL 电视实机，其他品牌/系统版本未逐一测试。
+- 构建脚本目前只有 PowerShell 版（Windows）。macOS/Linux 可按 README 相同的 6 步命令照搬。
+
+## 致谢
+
+原始项目：[HurTeng/StormPlane](https://github.com/HurTeng/StormPlane)（Apache-2.0）。
+本仓库仅做电视端适配，未改动玩法设计与数值。
