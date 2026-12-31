@@ -121,7 +121,26 @@ src/main/res/                     图片、布局、字符串
 - 只验证了 Android 11 的 TCL 电视实机，其他品牌/系统版本未逐一测试。
 - 构建脚本目前只有 PowerShell 版（Windows）。macOS/Linux 可按 README 相同的 6 步命令照搬。
 
+## 上游项目与授权
+
+本项目是开源游戏 **[StormPlane（沙漠风暴）](https://github.com/HurTeng/StormPlane)** 的电视端衍生版本，
+原始项目与版权归 **HurTeng** 所有：
+
+- 上游仓库：<https://github.com/HurTeng/StormPlane>
+- 上游作者：HurTeng（Copyright 2016 HurTeng）
+- 授权协议：[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+
+按 Apache-2.0 的要求，本仓库做了三件事：
+
+1. **保留许可证与版权声明**：[LICENSE](LICENSE) 为原协议全文，版权归属见 [NOTICE](NOTICE)。
+2. **声明修改**：被修改的文件（`MainActivity`、`BaseView`、`MainView`、`ReadyView`、`EndView`、
+   `plane/*`、`bullet/*`、`AndroidManifest.xml`）在文件头注明了「基于上游修改」；
+   具体改动清单见上文「本版改造内容」，详见 [NOTICE](NOTICE)。
+3. **不暗示背书**：本仓库与 HurTeng 无隶属关系，未获其背书，也不把上游名称/图标当作本项目商标。
+
+游戏玩法设计、数值常量、美术与音效资源均**未改动**，仅做电视端适配（坐标、帧率、输入、清单）。
+如果你要基于本仓库继续改，同样需要遵守 Apache-2.0（保留许可与版权声明、声明你的修改）。
+
 ## 致谢
 
-原始项目：[HurTeng/StormPlane](https://github.com/HurTeng/StormPlane)（Apache-2.0）。
-本仓库仅做电视端适配，未改动玩法设计与数值。
+感谢 HurTeng 开源这款游戏，让这类老派纵版射击能在电视上重新跑起来。

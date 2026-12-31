@@ -1,5 +1,13 @@
 package com.hurteng.stormplane.plane;
 
+/*
+ * MODIFIED FILE - StormPlane TV port (https://github.com/lornrain/storm-tv)
+ * Based on StormPlane by HurTeng (https://github.com/HurTeng/StormPlane),
+ * Copyright 2016 HurTeng, licensed under the Apache License, Version 2.0.
+ * Changes: Android TV adaptation - world-coordinate rescale, 60fps delta-time
+ * loop, remote D-pad/OK key input, hardware canvas. See NOTICE for details.
+ */
+
 import com.hurteng.stormplane.view.BaseView;
 
 import android.content.res.Resources;

@@ -1,0 +1,29 @@
+StormPlane TV
+Copyright 2026 lornrain（仅指本项目新增的电视端适配代码）
+
+本作品是对下列原始作品的修改版本（Modified Work）：
+
+  StormPlane（沙漠风暴）
+  Copyright 2016 HurTeng
+  https://github.com/HurTeng/StormPlane
+
+原始作品以 Apache License, Version 2.0 授权。
+本仓库随附该许可证全文（见 LICENSE 文件），并保留原始作品的版权声明。
+
+修改说明（Apache-2.0 第 4(b) 条要求声明被修改的文件）：
+  - 修改的源文件：src/main/java/com/hurteng/stormplane/MainActivity.java
+                  src/main/java/com/hurteng/stormplane/view/BaseView.java
+                  src/main/java/com/hurteng/stormplane/view/MainView.java
+                  src/main/java/com/hurteng/stormplane/view/ReadyView.java
+                  src/main/java/com/hurteng/stormplane/view/EndView.java
+                  src/main/java/com/hurteng/stormplane/plane/*.java
+                  src/main/java/com/hurteng/stormplane/bullet/*.java
+                  src/main/AndroidManifest.xml
+  - 修改内容：电视大屏世界坐标重算、60fps 时间缩放、GPU 硬件画布、
+              遥控器按键通路与焦点菜单、Leanback 启动入口、横屏声明。
+              详见 README「本版改造内容」。
+  - 未修改：游戏玩法设计、数值常量、美术与音效资源。
+
+商标与背书：本项目与 HurTeng 无隶属关系，未获其背书；
+不使用原始作品的名称、图标作为本项目自有商标。
+本软件按 Apache-2.0 以「现状」提供，不含任何明示或默示担保。
